@@ -123,9 +123,9 @@
   <div class="paywall">
     <h2>GPS Map Camera Portal</h2>
     <p style="font-size:13.5px; color:#555; margin:6px 0;">
-      Is portal ko use karne ke liye ₹10 ka payment karein.
+      Is portal ko use karne ke liye ₹10 ka daily pass lein (raat 12 baje reset hota hai).
     </p>
-    <div class="price-badge">₹10 / Access</div>
+    <div class="price-badge">₹10 / Day</div>
 
     <div class="rzp-wrap">
       <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UFoChqxyKZlTyz" async> </script> </form>
@@ -133,9 +133,8 @@
 
     <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
       <label>Payment ID / Reference / Access Code</label>
-      <input type="text" id="payRefInput" placeholder="Payment ID">
+      <input type="text" id="payRefInput" placeholder="Payment ID (pay_...) ya Access Code">
       <div class="actions" style="justify-content:flex-start;">
-       
         <button type="button" class="btn-dark" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
       </div>
     </div>
@@ -210,10 +209,40 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbwjfMGu91dCgV4mfxb7Kw33eXj_FsrHv4lPS-Llp5eC95Edm6Y7oekSuQFzrYWsEwxJrw/exec";
 
   let sessionToken = sessionStorage.getItem("gps_portal_token") || "";
+  let unlockedDay = sessionStorage.getItem("gps_portal_day") || "";
   let photoImg = null;
   let selectedMapImg = null;
   let generatedUrl = "";
   let mapSamplesList = [];
+
+  function getISTDayKey() {
+    const now = new Date();
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const ist = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffsetMs);
+    const y = ist.getFullYear();
+    const m = String(ist.getMonth() + 1).padStart(2, "0");
+    const d = String(ist.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function lockPortalForNewDay() {
+    sessionStorage.removeItem("gps_portal_token");
+    sessionStorage.removeItem("gps_portal_day");
+    sessionToken = "";
+    unlockedDay = "";
+    document.getElementById("portalSection").style.display = "none";
+    document.getElementById("paywallSection").style.display = "block";
+    document.getElementById("payMsg").textContent = "Raat 12 baje daily reset ho gaya hai. Naye din ke liye unlock karein.";
+  }
+
+  function startMidnightWatcher() {
+    setInterval(() => {
+      const today = getISTDayKey();
+      if (sessionToken && unlockedDay && unlockedDay !== today) {
+        lockPortalForNewDay();
+      }
+    }, 30000);
+  }
 
   async function callApi(payload) {
     const res = await fetch(API_URL, {
@@ -225,58 +254,92 @@
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
+    startMidnightWatcher();
+    const today = getISTDayKey();
+
+    // Agar pehle ka token kisi purane din ka hai, to turant lock karein
+    if (sessionToken && unlockedDay && unlockedDay !== today) {
+      lockPortalForNewDay();
+      return;
+    }
+
     const fullUrl = window.location.href.toUpperCase();
     const payMatch = window.location.href.match(/payment_id=([^&?]+)/i);
     const paymentId = payMatch ? payMatch[1] : "";
 
-    if (fullUrl.includes("PAID10") || fullUrl.includes("GPS10") || paymentId.startsWith("pay_")) {
+    if (fullUrl.includes("PAID10") || paymentId.startsWith("pay_")) {
       window.history.replaceState({}, document.title, window.location.pathname);
-      await instantUnlock(paymentId || "PAID10");
+      await submitVerification(paymentId || "", "PAID10");
       return;
     }
 
-    if (sessionToken) {
+    if (sessionToken && unlockedDay === today) {
       await unlockUI();
     }
   });
 
-  async function instantUnlock(code) {
-    sessionToken = "LOCAL_" + code + "_" + Date.now();
-    sessionStorage.setItem("gps_portal_token", sessionToken);
-    await unlockUI();
+  function verifyCode() {
+    const refVal = document.getElementById("payRefInput").value.trim();
+    submitVerification(refVal, "");
   }
 
-  async function verifyCode() {
-    const refVal = document.getElementById("payRefInput").value.trim();
+  async function submitVerification(refVal, redirectCode) {
+    const btn = document.getElementById("verifyBtn");
     const payMsg = document.getElementById("payMsg");
-    if (!refVal) {
-      payMsg.textContent = "Kripya Payment ID ya Access Code dalein.";
-      return;
+    if (btn) btn.disabled = true;
+    payMsg.textContent = "Aaj ke pass ke liye verify ho raha hai...";
+
+    try {
+      const res = await callApi({ action: "verifyPayment", ref: refVal, redirectCode: redirectCode });
+      if (res && res.success && res.token) {
+        const day = res.dayKey || getISTDayKey();
+        sessionToken = res.token;
+        unlockedDay = day;
+        sessionStorage.setItem("gps_portal_token", sessionToken);
+        sessionStorage.setItem("gps_portal_day", unlockedDay);
+        payMsg.textContent = res.message || "Unlocked!";
+        await unlockUI();
+      } else {
+        payMsg.textContent = (res && res.error) ? res.error : "Verification failed.";
+      }
+    } catch (e) {
+      payMsg.textContent = "API error: " + e.message;
+    } finally {
+      if (btn) btn.disabled = false;
     }
-    const upper = refVal.toUpperCase();
-    if (upper.includes("PAID10") || upper.includes("GPS10") || refVal.startsWith("pay_") || refVal.length >= 8) {
-      await instantUnlock(refVal);
-      return;
-    }
-    payMsg.textContent = "Valid code (GPS10 / PAID10) ya kam se kam 8 character ki reference ID dalein.";
   }
 
   async function unlockUI() {
+    const today = getISTDayKey();
+    if (!sessionToken || (unlockedDay && unlockedDay !== today)) {
+      lockPortalForNewDay();
+      return;
+    }
+
     document.getElementById("paywallSection").style.display = "none";
     document.getElementById("portalSection").style.display = "block";
 
-    mapSamplesList = [
-      { index: 0, name: "Sample 1", fileId: "1y3Ci4qFCcUXPIqNGsfe94WUqqI9wxZWT" },
-      { index: 1, name: "Sample 2", fileId: "1Dy4oZ8-NZEOUyiT5DJPJfxPZZR9FqWNE" },
-      { index: 2, name: "Sample 3", fileId: "18g19H9FaLTzP0xD1mQIzeJXWPHBgDVQh" },
-      { index: 3, name: "Sample 4", fileId: "15-td7zbnsOo-fVtm3-kP8Yvu602M-35N" },
-      { index: 4, name: "Sample 5", fileId: "1Q1-O-Xe5TdOioEHvL8LqXo-mDMJYkj60" },
-      { index: 5, name: "Sample 6", fileId: "1DyTk-S4LRbs5iWVAvhDAdfcih1XkrAZ0" },
-      { index: 6, name: "Sample 7", fileId: "1ECEWnRCSwQY5TYNu19jwtmWAtXTBwEWw" },
-      { index: 7, name: "Sample 8", fileId: "1sTAK-vbCdbrrGambYIvSOpPJ5gnDL6gE" },
-      { index: 8, name: "Sample 9", fileId: "11RegBA1x9iEthqGyykGxg9gMkZBfkBc8" },
-      { index: 9, name: "Sample 10", fileId: "1-KLnpJAoNmfe870p12A9FcJ6fDYwpwTX" }
-    ];
+    try {
+      const data = await callApi({ action: "getSamples", token: sessionToken });
+      if (data && data.success && Array.isArray(data.samples)) {
+        mapSamplesList = data.samples;
+      }
+    } catch (_) {}
+
+    if (!mapSamplesList.length) {
+      mapSamplesList = [
+        { index: 0, name: "Sample 1", fileId: "1y3Ci4qFCcUXPIqNGsfe94WUqqI9wxZWT" },
+        { index: 1, name: "Sample 2", fileId: "1Dy4oZ8-NZEOUyiT5DJPJfxPZZR9FqWNE" },
+        { index: 2, name: "Sample 3", fileId: "18g19H9FaLTzP0xD1mQIzeJXWPHBgDVQh" },
+        { index: 3, name: "Sample 4", fileId: "15-td7zbnsOo-fVtm3-kP8Yvu602M-35N" },
+        { index: 4, name: "Sample 5", fileId: "1Q1-O-Xe5TdOioEHvL8LqXo-mDMJYkj60" },
+        { index: 5, name: "Sample 6", fileId: "1DyTk-S4LRbs5iWVAvhDAdfcih1XkrAZ0" },
+        { index: 6, name: "Sample 7", fileId: "1ECEWnRCSwQY5TYNu19jwtmWAtXTBwEWw" },
+        { index: 7, name: "Sample 8", fileId: "1sTAK-vbCdbrrGambYIvSOpPJ5gnDL6gE" },
+        { index: 8, name: "Sample 9", fileId: "11RegBA1x9iEthqGyykGxg9gMkZBfkBc8" },
+        { index: 9, name: "Sample 10", fileId: "1-KLnpJAoNmfe870p12A9FcJ6fDYwpwTX" }
+      ];
+    }
 
     const sel = document.getElementById("mapSampleSelect");
     sel.innerHTML = "";
