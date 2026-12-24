@@ -133,9 +133,9 @@
 
     <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
       <label>Payment ID / Reference / Access Code</label>
-      <input type="text" id="payRefInput" placeholder="Payment ID">
+      <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code (GPS10 / PAID10)">
       <div class="actions" style="justify-content:flex-start;">
-       
+        <button type="button" class="btn-green" onclick="instantUnlock('PAID10')">I Have Paid ₹10 (Unlock)</button>
         <button type="button" class="btn-dark" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
       </div>
     </div>
@@ -225,12 +225,13 @@
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
-    const params = new URLSearchParams(window.location.search);
-    const unlockParam = (params.get("unlock") || "").trim().toUpperCase();
+    const fullUrl = window.location.href.toUpperCase();
+    const payMatch = window.location.href.match(/payment_id=([^&?]+)/i);
+    const paymentId = payMatch ? payMatch[1] : "";
 
-    if (unlockParam === "PAID10" || unlockParam === "GPS10") {
+    if (fullUrl.includes("PAID10") || fullUrl.includes("GPS10") || paymentId.startsWith("pay_")) {
       window.history.replaceState({}, document.title, window.location.pathname);
-      await instantUnlock(unlockParam);
+      await instantUnlock(paymentId || "PAID10");
       return;
     }
 
@@ -253,8 +254,8 @@
       return;
     }
     const upper = refVal.toUpperCase();
-    if (upper === "PAID10" || upper === "GPS10" || refVal.length >= 8) {
-      await instantUnlock(upper);
+    if (upper.includes("PAID10") || upper.includes("GPS10") || refVal.startsWith("pay_") || refVal.length >= 8) {
+      await instantUnlock(refVal);
       return;
     }
     payMsg.textContent = "Valid code (GPS10 / PAID10) ya kam se kam 8 character ki reference ID dalein.";
