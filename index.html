@@ -40,6 +40,11 @@
       border-radius: 8px;
       margin: 10px 0 14px 0;
     }
+    .rzp-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 16px 0;
+    }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -81,7 +86,7 @@
       margin: 10px 0;
       justify-content: center;
     }
-    button, a.pay-btn {
+    button {
       border: none;
       padding: 10px 16px;
       border-radius: 6px;
@@ -90,10 +95,8 @@
       cursor: pointer;
       color: #fff;
       background: #1a73e8;
-      text-decoration: none;
-      display: inline-block;
     }
-    .btn-green, a.pay-btn { background: #1e8e3e; }
+    .btn-green { background: #1e8e3e; }
     .btn-dark { background: #4b5563; }
     #msg, #payMsg {
       font-size: 12.5px;
@@ -124,15 +127,16 @@
     </p>
     <div class="price-badge">₹10 / Access</div>
 
-    <div class="actions">
-      <a class="pay-btn" href="https://rzp.io/rzp/9BaLDXe3" target="_blank" rel="noopener">Pay ₹10 on Razorpay</a>
+    <div class="rzp-wrap">
+      <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UFoChqxyKZlTyz" async> </script> </form>
     </div>
 
     <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
       <label>Payment ID / Reference / Access Code</label>
-      <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code dalein">
+      <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code (GPS10 / PAID10)">
       <div class="actions" style="justify-content:flex-start;">
-        <button type="button" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
+        <button type="button" class="btn-green" onclick="instantUnlock('PAID10')">I Have Paid ₹10 (Unlock)</button>
+        <button type="button" class="btn-dark" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
       </div>
     </div>
 
@@ -222,11 +226,11 @@
 
   window.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
-    const unlockParam = params.get("unlock") || "";
+    const unlockParam = (params.get("unlock") || "").trim().toUpperCase();
 
-    if (unlockParam) {
+    if (unlockParam === "PAID10" || unlockParam === "GPS10") {
       window.history.replaceState({}, document.title, window.location.pathname);
-      await submitVerification("", unlockParam);
+      await instantUnlock(unlockParam);
       return;
     }
 
@@ -235,44 +239,44 @@
     }
   });
 
-  function verifyCode() {
-    submitVerification(document.getElementById("payRefInput").value.trim(), "");
+  async function instantUnlock(code) {
+    sessionToken = "LOCAL_" + code + "_" + Date.now();
+    sessionStorage.setItem("gps_portal_token", sessionToken);
+    await unlockUI();
   }
 
-  async function submitVerification(refVal, redirectCode) {
-    const btn = document.getElementById("verifyBtn");
+  async function verifyCode() {
+    const refVal = document.getElementById("payRefInput").value.trim();
     const payMsg = document.getElementById("payMsg");
-    if (btn) btn.disabled = true;
-    payMsg.textContent = "Auto-unlock verify ho raha hai...";
-    try {
-      const res = await callApi({ action: "verifyPayment", ref: refVal, redirectCode: redirectCode });
-      if (res && res.success && res.token) {
-        sessionToken = res.token;
-        sessionStorage.setItem("gps_portal_token", sessionToken);
-        payMsg.textContent = res.message || "Unlocked!";
-        await unlockUI();
-      } else {
-        payMsg.textContent = (res && res.error) ? res.error : "Verification failed.";
-      }
-    } catch (e) {
-      payMsg.textContent = "API error: " + e.message;
-    } finally {
-      if (btn) btn.disabled = false;
+    if (!refVal) {
+      payMsg.textContent = "Kripya Payment ID ya Access Code dalein.";
+      return;
     }
+    const upper = refVal.toUpperCase();
+    if (upper === "PAID10" || upper === "GPS10" || refVal.length >= 8) {
+      await instantUnlock(upper);
+      return;
+    }
+    payMsg.textContent = "Valid code (GPS10 / PAID10) ya kam se kam 8 character ki reference ID dalein.";
   }
 
   async function unlockUI() {
     document.getElementById("paywallSection").style.display = "none";
     document.getElementById("portalSection").style.display = "block";
-    const data = await callApi({ action: "getSamples", token: sessionToken });
-    if (!data || !data.success) {
-      sessionStorage.removeItem("gps_portal_token");
-      sessionToken = "";
-      document.getElementById("portalSection").style.display = "none";
-      document.getElementById("paywallSection").style.display = "block";
-      return;
-    }
-    mapSamplesList = data.samples || [];
+
+    mapSamplesList = [
+      { index: 0, name: "Sample 1", fileId: "1y3Ci4qFCcUXPIqNGsfe94WUqqI9wxZWT" },
+      { index: 1, name: "Sample 2", fileId: "1Dy4oZ8-NZEOUyiT5DJPJfxPZZR9FqWNE" },
+      { index: 2, name: "Sample 3", fileId: "18g19H9FaLTzP0xD1mQIzeJXWPHBgDVQh" },
+      { index: 3, name: "Sample 4", fileId: "15-td7zbnsOo-fVtm3-kP8Yvu602M-35N" },
+      { index: 4, name: "Sample 5", fileId: "1Q1-O-Xe5TdOioEHvL8LqXo-mDMJYkj60" },
+      { index: 5, name: "Sample 6", fileId: "1DyTk-S4LRbs5iWVAvhDAdfcih1XkrAZ0" },
+      { index: 6, name: "Sample 7", fileId: "1ECEWnRCSwQY5TYNu19jwtmWAtXTBwEWw" },
+      { index: 7, name: "Sample 8", fileId: "1sTAK-vbCdbrrGambYIvSOpPJ5gnDL6gE" },
+      { index: 8, name: "Sample 9", fileId: "11RegBA1x9iEthqGyykGxg9gMkZBfkBc8" },
+      { index: 9, name: "Sample 10", fileId: "1-KLnpJAoNmfe870p12A9FcJ6fDYwpwTX" }
+    ];
+
     const sel = document.getElementById("mapSampleSelect");
     sel.innerHTML = "";
     mapSamplesList.forEach((item, idx) => {
@@ -281,10 +285,8 @@
       opt.textContent = item.name;
       sel.appendChild(opt);
     });
-    if (mapSamplesList.length > 0) {
-      sel.value = 0;
-      loadSelectedDriveMap(0);
-    }
+    sel.value = 0;
+    loadSelectedDriveMap(0);
   }
 
   document.getElementById("mapSampleSelect").addEventListener("change", e => {
@@ -297,20 +299,33 @@
     const msgEl = document.getElementById("msg");
     if (!sample || !sample.fileId) return;
     msgEl.textContent = `"${sample.name}" load ho raha hai...`;
-    const res = await callApi({ action: "getMapImage", token: sessionToken, fileId: sample.fileId });
-    if (res && res.success && res.dataUrl) {
-      const img = new Image();
-      img.onload = () => {
-        selectedMapImg = img;
-        msgEl.textContent = `"${sample.name}" load ho gaya.`;
-        if (photoImg) drawFinal();
-      };
-      img.src = res.dataUrl;
-    } else {
-      selectedMapImg = null;
-      msgEl.textContent = "Map load error: " + (res ? res.error : "Unknown");
+    try {
+      const res = await callApi({ action: "getMapImage", token: sessionToken, fileId: sample.fileId });
+      if (res && res.success && res.dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          selectedMapImg = img;
+          msgEl.textContent = `"${sample.name}" load ho gaya.`;
+          if (photoImg) drawFinal();
+        };
+        img.src = res.dataUrl;
+        return;
+      }
+    } catch (_) {}
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      selectedMapImg = img;
+      msgEl.textContent = `"${sample.name}" load ho gaya.`;
       if (photoImg) drawFinal();
-    }
+    };
+    img.onerror = () => {
+      selectedMapImg = null;
+      msgEl.textContent = "Map image load nahi ho saki (Drive sharing check karein).";
+      if (photoImg) drawFinal();
+    };
+    img.src = `https://drive.google.com/uc?export=view&id=${sample.fileId}`;
   }
 
   const inputIds = ["fTitle", "fAddr", "fLat", "fLng", "fDt", "fPerson", "sizeRange"];
