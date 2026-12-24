@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GPS Map Camera</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -40,6 +39,11 @@
       padding: 8px 18px;
       border-radius: 8px;
       margin: 10px 0 14px 0;
+    }
+    .rzp-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 16px 0;
     }
     .grid {
       display: grid;
@@ -80,7 +84,6 @@
       flex-wrap: wrap;
       gap: 8px;
       margin: 10px 0;
-      justify-content: center;
     }
     button {
       border: none;
@@ -119,19 +122,20 @@
   <div class="paywall">
     <h2>GPS Map Camera Portal</h2>
     <p style="font-size:13.5px; color:#555; margin:6px 0;">
-      Is portal ko use karne ke liye ₹10 ka access pass lein.
+      Is portal ko use karne ke liye ₹10 ka payment karein.
     </p>
     <div class="price-badge">₹10 / Access</div>
 
-    <div class="actions">
-      <button type="button" class="btn-green" onclick="startRazorpayCheckout()">Pay ₹10 via Razorpay</button>
-      <button type="button" class="btn-dark" onclick="openPaymentLink()">Open Payment Link</button>
+    <div class="rzp-wrap">
+      <form>
+        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UFoChqxyKZlTyz" async></script>
+      </form>
     </div>
 
     <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
-      <label>Payment ID / UTR / Access Code</label>
+      <label>Payment ID / Reference / Access Code</label>
       <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code dalein">
-      <div class="actions" style="justify-content:flex-start;">
+      <div class="actions">
         <button type="button" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
       </div>
     </div>
@@ -192,7 +196,7 @@
     <input type="range" id="sizeRange" min="50" max="200" value="140">
   </div>
 
-  <div class="actions" style="justify-content:flex-start;">
+  <div class="actions">
     <button type="button" class="btn-dark" onclick="getCurrentGPS()">Use Live GPS</button>
     <button type="button" class="btn-green" onclick="downloadPhoto()">Download JPG</button>
     <button type="button" onclick="saveDrive()" id="btnDrive">Save to Drive</button>
@@ -206,7 +210,6 @@
   // Apna deployed Google Apps Script Web App (/exec) URL yahan dalein
   const API_URL = "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec";
 
-  let portalConfig = { amountInr: 10, paymentUrl: "", razorpayKeyId: "" };
   let sessionToken = sessionStorage.getItem("gps_portal_token") || "";
   let photoImg = null;
   let selectedMapImg = null;
@@ -223,65 +226,42 @@
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
-    try {
-      const cfg = await callApi({ action: "getConfig" });
-      if (cfg && cfg.success) portalConfig = cfg;
-    } catch (_) {}
+    const params = new URLSearchParams(window.location.search);
+    const unlockParam = params.get("unlock") || "";
+
+    if (unlockParam) {
+      await submitVerification("", unlockParam);
+      return;
+    }
 
     if (sessionToken) {
       unlockUI();
     }
   });
 
-  function openPaymentLink() {
-    if (!portalConfig.paymentUrl || portalConfig.paymentUrl.indexOf("YOUR_10_RS_LINK") !== -1) {
-      document.getElementById("payMsg").textContent = "Code.gs mein apna ₹10 paymentUrl set karein.";
-      return;
-    }
-    window.open(portalConfig.paymentUrl, "_blank");
-  }
-
-  function startRazorpayCheckout() {
-    if (!portalConfig.razorpayKeyId || portalConfig.razorpayKeyId.indexOf("YOUR_") !== -1 || typeof Razorpay === "undefined") {
-      openPaymentLink();
-      return;
-    }
-    const rzp = new Razorpay({
-      key: portalConfig.razorpayKeyId,
-      amount: (portalConfig.amountInr || 10) * 100,
-      currency: "INR",
-      name: "GPS Map Camera",
-      description: "Portal Access Pass (₹10)",
-      handler: function(response) {
-        submitVerification(response.razorpay_payment_id || "", response.razorpay_payment_id || "");
-      }
-    });
-    rzp.open();
-  }
-
   function verifyCode() {
     submitVerification(document.getElementById("payRefInput").value.trim(), "");
   }
 
-  async function submitVerification(refVal, rzpPayId) {
+  async function submitVerification(refVal, redirectCode) {
     const btn = document.getElementById("verifyBtn");
     const payMsg = document.getElementById("payMsg");
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
     payMsg.textContent = "Verify ho raha hai...";
     try {
-      const res = await callApi({ action: "verifyPayment", ref: refVal, razorpayPaymentId: rzpPayId });
+      const res = await callApi({ action: "verifyPayment", ref: refVal, redirectCode: redirectCode });
       if (res && res.success && res.token) {
         sessionToken = res.token;
         sessionStorage.setItem("gps_portal_token", sessionToken);
         payMsg.textContent = res.message || "Unlocked!";
-        unlockUI();
+        await unlockUI();
       } else {
         payMsg.textContent = (res && res.error) ? res.error : "Verification failed.";
       }
     } catch (e) {
       payMsg.textContent = "API error: " + e.message;
     } finally {
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
     }
   }
 
