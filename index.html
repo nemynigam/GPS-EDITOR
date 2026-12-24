@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPS Map Camera</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 14px;
+      color: #1f2328;
+    }
+    .box {
+      max-width: 740px;
+      margin: auto;
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: #1a73e8;
+    }
+    .paywall {
+      text-align: center;
+      padding: 12px 6px;
+    }
+    .price-badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-weight: bold;
+      font-size: 22px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .span2 { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #444;
+      text-align: left;
+    }
+    input[type="text"], input[type="file"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cfd5dd;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .size-bar {
+      background: #f7f9fb;
+      border: 1px solid #e1e6ec;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .size-bar input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: #1a73e8;
+    }
+    .btn-green { background: #1e8e3e; }
+    .btn-dark { background: #4b5563; }
+    #msg, #payMsg {
+      font-size: 12.5px;
+      color: #4b5563;
+      margin: 8px 0;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: none;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      margin-top: 8px;
+    }
+    #portalSection { display: none; }
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="box" id="paywallSection">
+  <div class="paywall">
+    <h2>GPS Map Camera Portal</h2>
+    <p style="font-size:13.5px; color:#555; margin:6px 0;">
+      Is portal ko use karne ke liye ₹10 ka access pass lein.
+    </p>
+    <div class="price-badge">₹10 / Access</div>
+
+    <div class="actions">
+      <button type="button" class="btn-green" onclick="startRazorpayCheckout()">Pay ₹10 via Razorpay</button>
+      <button type="button" class="btn-dark" onclick="openPaymentLink()">Open Payment Link</button>
+    </div>
+
+    <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
+      <label>Payment ID / UTR / Access Code</label>
+      <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code dalein">
+      <div class="actions" style="justify-content:flex-start;">
+        <button type="button" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
+      </div>
+    </div>
+
+    <div id="payMsg"></div>
+  </div>
+</div>
+
+<div class="box" id="portalSection">
+  <h2>GPS Map Camera (10 Drive Samples)</h2>
+
+  <div class="grid">
+    <div>
+      <label>Main Photo (Camera / Gallery)</label>
+      <input type="file" id="mainPhoto" accept="image/*" capture="environment">
+    </div>
+
+    <div>
+      <label>Select Map Sample (1–10 from Drive)</label>
+      <select id="mapSampleSelect">
+        <option value="">Loading samples...</option>
+      </select>
+    </div>
+
+    <div class="span2">
+      <label>Title Line</label>
+      <input type="text" id="fTitle" value="Hardoi, Uttar Pradesh, India">
+    </div>
+
+    <div class="span2">
+      <label>Address / Plus Code Line</label>
+      <input type="text" id="fAddr" value="94wj+j3h, Hardoi, Uttar Pradesh 241001, India">
+    </div>
+
+    <div>
+      <label>Latitude</label>
+      <input type="text" id="fLat" value="27.396629°">
+    </div>
+
+    <div>
+      <label>Longitude</label>
+      <input type="text" id="fLng" value="80.130341°">
+    </div>
+
+    <div>
+      <label>Date & Time</label>
+      <input type="text" id="fDt" value="24/12/2026 10:54 AM">
+    </div>
+
+    <div>
+      <label>Person / Custom Line</label>
+      <input type="text" id="fPerson" value="Person Name :-Madhav">
+    </div>
+  </div>
+
+  <div class="size-bar">
+    <label>Timestamp Size: <span id="sizePct">140</span>%</label>
+    <input type="range" id="sizeRange" min="50" max="200" value="140">
+  </div>
+
+  <div class="actions" style="justify-content:flex-start;">
+    <button type="button" class="btn-dark" onclick="getCurrentGPS()">Use Live GPS</button>
+    <button type="button" class="btn-green" onclick="downloadPhoto()">Download JPG</button>
+    <button type="button" onclick="saveDrive()" id="btnDrive">Save to Drive</button>
+  </div>
+
+  <div id="msg">Map sample chunein aur main photo upload karein.</div>
+  <canvas id="outCanvas"></canvas>
+</div>
+
+<script>
+  // Apna deployed Google Apps Script Web App (/exec) URL yahan dalein
+  const API_URL = "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec";
+
+  let portalConfig = { amountInr: 10, paymentUrl: "", razorpayKeyId: "" };
+  let sessionToken = sessionStorage.getItem("gps_portal_token") || "";
+  let photoImg = null;
+  let selectedMapImg = null;
+  let generatedUrl = "";
+  let mapSamplesList = [];
+
+  async function callApi(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const cfg = await callApi({ action: "getConfig" });
+      if (cfg && cfg.success) portalConfig = cfg;
+    } catch (_) {}
+
+    if (sessionToken) {
+      unlockUI();
+    }
+  });
+
+  function openPaymentLink() {
+    if (!portalConfig.paymentUrl || portalConfig.paymentUrl.indexOf("YOUR_10_RS_LINK") !== -1) {
+      document.getElementById("payMsg").textContent = "Code.gs mein apna ₹10 paymentUrl set karein.";
+      return;
+    }
+    window.open(portalConfig.paymentUrl, "_blank");
+  }
+
+  function startRazorpayCheckout() {
+    if (!portalConfig.razorpayKeyId || portalConfig.razorpayKeyId.indexOf("YOUR_") !== -1 || typeof Razorpay === "undefined") {
+      openPaymentLink();
+      return;
+    }
+    const rzp = new Razorpay({
+      key: portalConfig.razorpayKeyId,
+      amount: (portalConfig.amountInr || 10) * 100,
+      currency: "INR",
+      name: "GPS Map Camera",
+      description: "Portal Access Pass (₹10)",
+      handler: function(response) {
+        submitVerification(response.razorpay_payment_id || "", response.razorpay_payment_id || "");
+      }
+    });
+    rzp.open();
+  }
+
+  function verifyCode() {
+    submitVerification(document.getElementById("payRefInput").value.trim(), "");
+  }
+
+  async function submitVerification(refVal, rzpPayId) {
+    const btn = document.getElementById("verifyBtn");
+    const payMsg = document.getElementById("payMsg");
+    btn.disabled = true;
+    payMsg.textContent = "Verify ho raha hai...";
+    try {
+      const res = await callApi({ action: "verifyPayment", ref: refVal, razorpayPaymentId: rzpPayId });
+      if (res && res.success && res.token) {
+        sessionToken = res.token;
+        sessionStorage.setItem("gps_portal_token", sessionToken);
+        payMsg.textContent = res.message || "Unlocked!";
+        unlockUI();
+      } else {
+        payMsg.textContent = (res && res.error) ? res.error : "Verification failed.";
+      }
+    } catch (e) {
+      payMsg.textContent = "API error: " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function unlockUI() {
+    document.getElementById("paywallSection").style.display = "none";
+    document.getElementById("portalSection").style.display = "block";
+    const data = await callApi({ action: "getSamples", token: sessionToken });
+    if (!data || !data.success) {
+      sessionStorage.removeItem("gps_portal_token");
+      sessionToken = "";
+      document.getElementById("portalSection").style.display = "none";
+      document.getElementById("paywallSection").style.display = "block";
+      return;
+    }
+    mapSamplesList = data.samples || [];
+    const sel = document.getElementById("mapSampleSelect");
+    sel.innerHTML = "";
+    mapSamplesList.forEach((item, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = item.name;
+      sel.appendChild(opt);
+    });
+    if (mapSamplesList.length > 0) {
+      sel.value = 0;
+      loadSelectedDriveMap(0);
+    }
+  }
+
+  document.getElementById("mapSampleSelect").addEventListener("change", e => {
+    const idx = parseInt(e.target.value, 10);
+    if (!isNaN(idx)) loadSelectedDriveMap(idx);
+  });
+
+  async function loadSelectedDriveMap(idx) {
+    const sample = mapSamplesList[idx];
+    const msgEl = document.getElementById("msg");
+    if (!sample || !sample.fileId) return;
+    msgEl.textContent = `"${sample.name}" load ho raha hai...`;
+    const res = await callApi({ action: "getMapImage", token: sessionToken, fileId: sample.fileId });
+    if (res && res.success && res.dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        selectedMapImg = img;
+        msgEl.textContent = `"${sample.name}" load ho gaya.`;
+        if (photoImg) drawFinal();
+      };
+      img.src = res.dataUrl;
+    } else {
+      selectedMapImg = null;
+      msgEl.textContent = "Map load error: " + (res ? res.error : "Unknown");
+      if (photoImg) drawFinal();
+    }
+  }
+
+  const inputIds = ["fTitle", "fAddr", "fLat", "fLng", "fDt", "fPerson", "sizeRange"];
+  inputIds.forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      if (id === "sizeRange") {
+        document.getElementById("sizePct").textContent = document.getElementById(id).value;
+      }
+      if (photoImg) drawFinal();
+    });
+  });
+
+  document.getElementById("mainPhoto").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        photoImg = img;
+        drawFinal();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function getCurrentGPS() {
+    const msg = document.getElementById("msg");
+    if (!navigator.geolocation) {
+      msg.textContent = "Geolocation supported nahi hai.";
+      return;
+    }
+    msg.textContent = "Location fetch ho rahi hai...";
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      document.getElementById("fLat").value = lat + "°";
+      document.getElementById("fLng").value = lng + "°";
+
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
+      const t = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+      document.getElementById("fDt").value = `${d}/${m}/${y} ${t}`;
+
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const j = await r.json();
+        if (j.display_name) document.getElementById("fAddr").value = j.display_name;
+      } catch (_) {}
+
+      msg.textContent = "Live GPS update ho gaya.";
+      if (photoImg) drawFinal();
+    }, () => {
+      msg.textContent = "Location permission allow karein.";
+    }, { enableHighAccuracy: true });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function createSatelliteTile(size) {
+    const tile = document.createElement("canvas");
+    tile.width = size;
+    tile.height = size;
+    const tctx = tile.getContext("2d");
+
+    if (selectedMapImg) {
+      const ratio = Math.max(size / selectedMapImg.width, size / selectedMapImg.height);
+      const drawW = selectedMapImg.width * ratio;
+      const drawH = selectedMapImg.height * ratio;
+      const dx = (size - drawW) / 2;
+      const dy = (size - drawH) / 2;
+      tctx.drawImage(selectedMapImg, dx, dy, drawW, drawH);
+    } else {
+      tctx.fillStyle = "#6e7259";
+      tctx.fillRect(0, 0, size, size);
+    }
+
+    const cx = size * 0.5;
+    const cy = size * 0.5;
+    const pinR = Math.max(6, size * 0.068);
+
+    const grad = tctx.createRadialGradient(cx, cy, 1, cx, cy, size * 0.24);
+    grad.addColorStop(0, "rgba(33, 150, 243, 0.45)");
+    grad.addColorStop(1, "rgba(33, 150, 243, 0)");
+    tctx.fillStyle = grad;
+    tctx.beginPath();
+    tctx.arc(cx, cy, size * 0.24, 0, Math.PI * 2);
+    tctx.fill();
+
+    tctx.fillStyle = "#ea4335";
+    tctx.beginPath();
+    tctx.arc(cx, cy - pinR * 0.35, pinR, 0, Math.PI * 2);
+    tctx.fill();
+    tctx.beginPath();
+    tctx.moveTo(cx - pinR * 0.78, cy);
+    tctx.lineTo(cx + pinR * 0.78, cy);
+    tctx.lineTo(cx, cy + pinR * 1.65);
+    tctx.closePath();
+    tctx.fill();
+
+    tctx.fillStyle = "#ffffff";
+    tctx.beginPath();
+    tctx.arc(cx, cy - pinR * 0.35, pinR * 0.38, 0, Math.PI * 2);
+    tctx.fill();
+
+    const logoSize = Math.max(13, size * 0.145);
+    tctx.font = `bold ${logoSize}px Arial, sans-serif`;
+    tctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    tctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    tctx.shadowBlur = 3;
+    tctx.fillText("Google", size * 0.055, size - size * 0.065);
+    tctx.shadowBlur = 0;
+
+    return tile;
+  }
+
+  function drawFinal() {
+    if (!photoImg) return;
+    const canvas = document.getElementById("outCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = photoImg.width;
+    canvas.height = photoImg.height;
+    ctx.drawImage(photoImg, 0, 0);
+
+    const userScale = parseInt(document.getElementById("sizeRange").value, 10) / 100;
+    const baseScale = (canvas.width / 1280) * userScale;
+
+    const edgeGap = Math.max(14, Math.round(24 * baseScale));
+    const mapSize = Math.max(82, Math.round(156 * baseScale));
+    const cardH = mapSize;
+    const cardX = edgeGap;
+    const cardY = canvas.height - cardH - edgeGap;
+    const cardW = canvas.width - edgeGap * 2;
+    const radius = Math.max(8, Math.round(12 * baseScale));
+
+    ctx.save();
+    roundRect(ctx, cardX, cardY, cardW, cardH, radius);
+    ctx.clip();
+
+    ctx.fillStyle = "rgba(22, 24, 28, 0.76)";
+    ctx.fillRect(cardX + mapSize, cardY, cardW - mapSize, cardH);
+
+    const satTile = createSatelliteTile(mapSize);
+    ctx.drawImage(satTile, cardX, cardY, mapSize, cardH);
+
+    const textX = cardX + mapSize + Math.max(12, Math.round(18 * baseScale));
+    const maxW = cardX + cardW - textX - Math.max(12, Math.round(16 * baseScale));
+
+    const titleFont = Math.max(14, Math.round(26 * baseScale));
+    const bodyFont = Math.max(11, Math.round(18 * baseScale));
+    const lineStep = cardH / 5.25;
+    let y = cardY + lineStep * 0.85;
+
+    const titleStr = `${document.getElementById("fTitle").value} 🇮🇳`;
+    const addrStr = document.getElementById("fAddr").value;
+    const latStr = document.getElementById("fLat").value;
+    const lngStr = document.getElementById("fLng").value;
+    const dtStr = document.getElementById("fDt").value;
+    const personStr = document.getElementById("fPerson").value;
+
+    ctx.textBaseline = "middle";
+
+    ctx.font = `600 ${titleFont}px Arial, sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(clipText(ctx, titleStr, maxW), textX, y);
+
+    y += lineStep;
+    ctx.font = `400 ${bodyFont}px Arial, sans-serif`;
+    ctx.fillStyle = "#f1f3f4";
+    ctx.fillText(clipText(ctx, addrStr, maxW), textX, y);
+
+    y += lineStep;
+    ctx.fillText(clipText(ctx, `Lat ${latStr} Long ${lngStr}`, maxW), textX, y);
+
+    y += lineStep;
+    ctx.fillText(clipText(ctx, dtStr, maxW), textX, y);
+
+    y += lineStep;
+    ctx.fillText(clipText(ctx, personStr, maxW), textX, y);
+
+    ctx.restore();
+
+    canvas.style.display = "block";
+    generatedUrl = canvas.toDataURL("image/jpeg", 0.92);
+  }
+
+  function clipText(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let out = text;
+    while (out.length > 1 && ctx.measureText(out + "...").width > maxW) {
+      out = out.slice(0, -1);
+    }
+    return out + "...";
+  }
+
+  function downloadPhoto() {
+    if (!generatedUrl) return;
+    const a = document.createElement("a");
+    a.download = "GPS_Photo_" + Date.now() + ".jpg";
+    a.href = generatedUrl;
+    a.click();
+  }
+
+  async function saveDrive() {
+    if (!generatedUrl) return;
+    const btn = document.getElementById("btnDrive");
+    const msg = document.getElementById("msg");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    try {
+      const res = await callApi({
+        action: "saveToDrive",
+        token: sessionToken,
+        base64Data: generatedUrl,
+        fileName: "GPS_Photo_" + Date.now() + ".jpg"
+      });
+      if (res && res.success) {
+        msg.innerHTML = `Drive mein save ho gaya: <a href="${res.url}" target="_blank">Dekhein</a>`;
+      } else {
+        msg.textContent = "Error: " + (res ? res.error : "Failed");
+      }
+    } catch (e) {
+      msg.textContent = "Error: " + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save to Drive";
+    }
+  }
+</script>
+</body>
+</html>
