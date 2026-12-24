@@ -40,11 +40,6 @@
       border-radius: 8px;
       margin: 10px 0 14px 0;
     }
-    .rzp-wrap {
-      display: flex;
-      justify-content: center;
-      margin: 12px 0 16px 0;
-    }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -84,8 +79,9 @@
       flex-wrap: wrap;
       gap: 8px;
       margin: 10px 0;
+      justify-content: center;
     }
-    button {
+    button, a.pay-btn {
       border: none;
       padding: 10px 16px;
       border-radius: 6px;
@@ -94,8 +90,10 @@
       cursor: pointer;
       color: #fff;
       background: #1a73e8;
+      text-decoration: none;
+      display: inline-block;
     }
-    .btn-green { background: #1e8e3e; }
+    .btn-green, a.pay-btn { background: #1e8e3e; }
     .btn-dark { background: #4b5563; }
     #msg, #payMsg {
       font-size: 12.5px;
@@ -126,16 +124,14 @@
     </p>
     <div class="price-badge">₹10 / Access</div>
 
-    <div class="rzp-wrap">
-      <form>
-        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UFoChqxyKZlTyz" async></script>
-      </form>
+    <div class="actions">
+      <a class="pay-btn" href="https://rzp.io/rzp/9BaLDXe3" target="_blank" rel="noopener">Pay ₹10 on Razorpay</a>
     </div>
 
     <div style="max-width:420px; margin:14px auto 0 auto; text-align:left;">
       <label>Payment ID / Reference / Access Code</label>
       <input type="text" id="payRefInput" placeholder="Payment ID ya Access Code dalein">
-      <div class="actions">
+      <div class="actions" style="justify-content:flex-start;">
         <button type="button" onclick="verifyCode()" id="verifyBtn">Unlock Portal</button>
       </div>
     </div>
@@ -196,7 +192,7 @@
     <input type="range" id="sizeRange" min="50" max="200" value="140">
   </div>
 
-  <div class="actions">
+  <div class="actions" style="justify-content:flex-start;">
     <button type="button" class="btn-dark" onclick="getCurrentGPS()">Use Live GPS</button>
     <button type="button" class="btn-green" onclick="downloadPhoto()">Download JPG</button>
     <button type="button" onclick="saveDrive()" id="btnDrive">Save to Drive</button>
@@ -207,7 +203,6 @@
 </div>
 
 <script>
-  // Apna deployed Google Apps Script Web App (/exec) URL yahan dalein
   const API_URL = "https://script.google.com/macros/s/AKfycbwjfMGu91dCgV4mfxb7Kw33eXj_FsrHv4lPS-Llp5eC95Edm6Y7oekSuQFzrYWsEwxJrw/exec";
 
   let sessionToken = sessionStorage.getItem("gps_portal_token") || "";
@@ -230,12 +225,13 @@
     const unlockParam = params.get("unlock") || "";
 
     if (unlockParam) {
+      window.history.replaceState({}, document.title, window.location.pathname);
       await submitVerification("", unlockParam);
       return;
     }
 
     if (sessionToken) {
-      unlockUI();
+      await unlockUI();
     }
   });
 
@@ -247,7 +243,7 @@
     const btn = document.getElementById("verifyBtn");
     const payMsg = document.getElementById("payMsg");
     if (btn) btn.disabled = true;
-    payMsg.textContent = "Verify ho raha hai...";
+    payMsg.textContent = "Auto-unlock verify ho raha hai...";
     try {
       const res = await callApi({ action: "verifyPayment", ref: refVal, redirectCode: redirectCode });
       if (res && res.success && res.token) {
