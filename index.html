@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tools Hub — GPS Timestamp Editor & Photo Resizer</title>
+  <title>Tools Hub — GPS, Photo Resizer, ID Card & PDF Tools</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
@@ -13,7 +13,7 @@
       display: flex;
       flex-direction: column;
     }
-    .hero-banner {
+    .hero-section {
       background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
       color: #ffffff;
       padding: 2.75rem 0;
@@ -31,19 +31,18 @@
       box-shadow: 0 12px 28px rgba(13, 110, 253, 0.16);
     }
     .icon-box {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
+      font-size: 1.65rem;
     }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-dark bg-dark shadow-sm">
     <div class="container">
       <a class="navbar-brand fw-bold" href="./index.html">
@@ -52,51 +51,81 @@
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <header class="hero-banner text-center mb-5">
+  <header class="hero-section text-center mb-5">
     <div class="container">
       <span class="badge bg-light text-primary mb-2 px-3 py-2 rounded-pill fw-semibold">
-        <i class="bi bi-shield-check me-1"></i> 100% Browser-Based Tools
+        <i class="bi bi-shield-check me-1"></i> 100% Browser-Based • Fast & Private
       </span>
-      <h1 class="fw-bold mb-2">Choose a Tool to Get Started</h1>
+      <h1 class="fw-bold mb-2">Everyday Utility Tools</h1>
       <p class="lead opacity-75 mb-0">
-        Kisi bhi tile par click karke seedha tool open karein.
+        Jis tool ki zaroorat ho us tile par click karke seedha open karein.
       </p>
     </div>
   </header>
 
-  <!-- Two Clickable Tiles -->
   <main class="container flex-grow-1 mb-5">
-    <div class="row g-4 justify-content-center">
+    <div class="row g-4">
 
-      <!-- Tile 1: gps-editor.html -->
-      <div class="col-md-6 col-lg-5">
+      <!-- Tile 1: GPS Timestamp Editor -->
+      <div class="col-md-6">
         <a href="./gps-editor.html" class="card tool-tile p-4 h-100 d-flex flex-column">
           <div class="icon-box bg-primary-subtle text-primary mb-3">
             <i class="bi bi-geo-alt-fill"></i>
           </div>
-          <h3 class="fw-bold mb-2">GPS Timestamp Editor</h3>
+          <h4 class="fw-bold mb-2">GPS Timestamp Editor</h4>
           <p class="text-muted flex-grow-1 mb-0">
-            Photos par GPS location, coordinates, aur date/time stamp edit aur add karein.
+            Photos par GPS coordinates, location, map pin, aur date/time stamp add karein.
           </p>
-          <div class="mt-4 fw-semibold text-primary">
-            Open GPS Editor <i class="bi bi-arrow-right ms-1"></i>
+          <div class="mt-3 fw-semibold text-primary">
+            Open Tool <i class="bi bi-arrow-right ms-1"></i>
           </div>
         </a>
       </div>
 
-      <!-- Tile 2: photo-resizer.html -->
-      <div class="col-md-6 col-lg-5">
+      <!-- Tile 2: Exam Photo & Sheet Resizer -->
+      <div class="col-md-6">
         <a href="./photo-resizer.html" class="card tool-tile p-4 h-100 d-flex flex-column">
           <div class="icon-box bg-success-subtle text-success mb-3">
             <i class="bi bi-card-image"></i>
           </div>
-          <h3 class="fw-bold mb-2">Exam Photo & Sheet Resizer</h3>
+          <h4 class="fw-bold mb-2">Exam Photo & Sheet Resizer</h4>
           <p class="text-muted flex-grow-1 mb-0">
-            Crop (Zoom/Pan), Name & Date strip, exact KB compression, aur 4×6 / A4 multiple copy sheet banayein.
+            Crop (Zoom/Pan), Name & Date strip, exact KB limit compression, aur 4×6 / A4 multiple copy sheet.
           </p>
-          <div class="mt-4 fw-semibold text-success">
-            Open Photo Resizer <i class="bi bi-arrow-right ms-1"></i>
+          <div class="mt-3 fw-semibold text-success">
+            Open Tool <i class="bi bi-arrow-right ms-1"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- Tile 3: Aadhaar / ID Card A4 PDF -->
+      <div class="col-md-6">
+        <a href="./id-card-print.html" class="card tool-tile p-4 h-100 d-flex flex-column">
+          <div class="icon-box bg-warning-subtle text-warning-emphasis mb-3">
+            <i class="bi bi-person-vcard-fill"></i>
+          </div>
+          <h4 class="fw-bold mb-2">Aadhaar / ID Card A4 PDF Maker</h4>
+          <p class="text-muted flex-grow-1 mb-0">
+            ID card ka Front aur Back ek A4 page par card size mein set karke direct PDF download karein.
+          </p>
+          <div class="mt-3 fw-semibold text-warning-emphasis">
+            Open Tool <i class="bi bi-arrow-right ms-1"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- Tile 4: Multi-Image to A4 PDF Scanner -->
+      <div class="col-md-6">
+        <a href="./doc-to-pdf.html" class="card tool-tile p-4 h-100 d-flex flex-column">
+          <div class="icon-box bg-info-subtle text-info-emphasis mb-3">
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+          </div>
+          <h4 class="fw-bold mb-2">Multi-Image to A4 PDF Scanner</h4>
+          <p class="text-muted flex-grow-1 mb-0">
+            Kai photos/documents ko order mein jodkar B&W scan filter ke saath ek A4 PDF banayein.
+          </p>
+          <div class="mt-3 fw-semibold text-info-emphasis">
+            Open Tool <i class="bi bi-arrow-right ms-1"></i>
           </div>
         </a>
       </div>
@@ -104,10 +133,9 @@
     </div>
   </main>
 
-  <!-- Footer -->
   <footer class="bg-dark text-secondary py-3 text-center small">
     <div class="container">
-      Hosted on GitHub Pages • Runs locally in your browser
+      Hosted on GitHub Pages • Runs 100% locally in your browser
     </div>
   </footer>
 
