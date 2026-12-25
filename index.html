@@ -3,733 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExamPhoto Pro — Crop, KB Resizer & Print Sheet Maker</title>
+  <title>Tools Hub — GPS Timestamp Editor & Photo Resizer</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     body {
       background-color: #f4f6f9;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .hero-section {
+    .hero-banner {
       background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
       color: #ffffff;
-      padding: 2.2rem 0;
-      margin-bottom: 1.75rem;
+      padding: 2.75rem 0;
     }
-    .card {
+    .tool-tile {
       border: none;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      color: inherit;
     }
-    .preview-box {
-      background-image: linear-gradient(45deg, #e9ecef 25%, transparent 25%),
-                        linear-gradient(-45deg, #e9ecef 25%, transparent 25%),
-                        linear-gradient(45deg, transparent 75%, #e9ecef 75%),
-                        linear-gradient(-45deg, transparent 75%, #e9ecef 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
-      min-height: 300px;
-      display: flex;
+    .tool-tile:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgba(13, 110, 253, 0.16);
+    }
+    .icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      overflow: hidden;
-    }
-    #outCanvas {
-      max-width: 100%;
-      max-height: 380px;
-      height: auto;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
-      background: #fff;
-    }
-    footer {
-      background-color: #1f2937;
-      color: #9ca3af;
+      font-size: 1.8rem;
     }
   </style>
 </head>
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+  <nav class="navbar navbar-dark bg-dark shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="#">
-        <i class="bi bi-card-image text-primary me-2"></i>ExamPhoto Pro
+      <a class="navbar-brand fw-bold" href="./index.html">
+        <i class="bi bi-grid-1x2-fill text-primary me-2"></i>Utility Tools Hub
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link active" href="#tool">Tool</a></li>
-          <li class="nav-item"><a class="nav-link" href="#presets">Size Guide</a></li>
-          <li class="nav-item"><a class="nav-link" href="#faq">Help</a></li>
-        </ul>
-      </div>
     </div>
   </nav>
 
-  <!-- Hero -->
-  <section class="hero-section">
-    <div class="container text-center">
+  <!-- Hero Section -->
+  <header class="hero-banner text-center mb-5">
+    <div class="container">
       <span class="badge bg-light text-primary mb-2 px-3 py-2 rounded-pill fw-semibold">
-        <i class="bi bi-shield-check me-1"></i> 100% Client-Side • Crop, KB Limit & A4 / 4×6 Print Sheet
+        <i class="bi bi-shield-check me-1"></i> 100% Browser-Based Tools
       </span>
-      <h1 class="fw-bold mb-2">Exam Form Photo Resizer & Print Sheet Maker</h1>
-      <p class="lead mb-0 opacity-75">
-        Photo/Signature Crop karein, Name & Date strip lagayein, exact KB set karein, ya 4×6 / A4 sheet par multiple copies banayein.
+      <h1 class="fw-bold mb-2">Choose a Tool to Get Started</h1>
+      <p class="lead opacity-75 mb-0">
+        Kisi bhi tile par click karke seedha tool open karein.
       </p>
     </div>
-  </section>
+  </header>
 
-  <!-- Main Workspace -->
-  <main class="container mb-5" id="tool">
-    <div class="row g-4">
+  <!-- Two Clickable Tiles -->
+  <main class="container flex-grow-1 mb-5">
+    <div class="row g-4 justify-content-center">
 
-      <!-- Left Controls -->
-      <div class="col-lg-7">
-        <div class="card p-4">
-
-          <!-- Step 1: Upload -->
-          <h5 class="fw-bold mb-3"><i class="bi bi-upload me-2 text-primary"></i>1. Upload Photo / Signature</h5>
-          <div class="mb-3">
-            <input class="form-control" type="file" id="fileInput" accept="image/*" />
+      <!-- Tile 1: gps-editor.html -->
+      <div class="col-md-6 col-lg-5">
+        <a href="./gps-editor.html" class="card tool-tile p-4 h-100 d-flex flex-column">
+          <div class="icon-box bg-primary-subtle text-primary mb-3">
+            <i class="bi bi-geo-alt-fill"></i>
           </div>
-
-          <!-- Step 2: Output Mode -->
-          <h5 class="fw-bold mb-2 mt-4"><i class="bi bi-layout-text-window me-2 text-primary"></i>2. Output Mode</h5>
-          <div class="btn-group w-100 mb-3" role="group">
-            <input type="radio" class="btn-check" name="outputMode" id="modeSingle" value="single" checked>
-            <label class="btn btn-outline-primary" for="modeSingle">
-              <i class="bi bi-file-image me-1"></i>Single Form Photo (KB Limit)
-            </label>
-
-            <input type="radio" class="btn-check" name="outputMode" id="modeSheet" value="sheet">
-            <label class="btn btn-outline-primary" for="modeSheet">
-              <i class="bi bi-grid-3x3-gap me-1"></i>Print Sheet (4×6 / A4 Multiple)
-            </label>
+          <h3 class="fw-bold mb-2">GPS Timestamp Editor</h3>
+          <p class="text-muted flex-grow-1 mb-0">
+            Photos par GPS location, coordinates, aur date/time stamp edit aur add karein.
+          </p>
+          <div class="mt-4 fw-semibold text-primary">
+            Open GPS Editor <i class="bi bi-arrow-right ms-1"></i>
           </div>
-
-          <!-- Sheet Options (Visible only in Print Sheet Mode) -->
-          <div id="sheetOptionsBox" class="p-3 border rounded bg-light mb-3 d-none">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Sheet Size (300 DPI)</label>
-                <select class="form-select" id="sheetSizeSelect">
-                  <option value="1200x1800">4 × 6 inch Sheet (1200 × 1800 px)</option>
-                  <option value="1800x1200">6 × 4 inch Landscape (1800 × 1200 px)</option>
-                  <option value="2480x3508">A4 Sheet Portrait (2480 × 3508 px)</option>
-                  <option value="3508x2480">A4 Sheet Landscape (3508 × 2480 px)</option>
-                </select>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Copies Count</label>
-                <input type="number" class="form-control" id="copiesInput" value="0" min="0" max="200" />
-                <div class="form-text"><code>0</code> = Sheet mein jitni fit aayein utni auto-fill.</div>
-              </div>
-              <div class="col-12">
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="cutLinesToggle" checked />
-                  <label class="form-check-label small fw-semibold" for="cutLinesToggle">
-                    Show light cutting guide lines around each photo
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 3: Photo Size & Target KB -->
-          <h5 class="fw-bold mb-2 mt-3"><i class="bi bi-aspect-ratio me-2 text-primary"></i>3. Photo / Sign Size & Target KB</h5>
-          <div class="mb-3">
-            <select class="form-select" id="presetSelect">
-              <option value="200x230|20|50">Exam Photo Standard — 200 × 230 px (20–50 KB)</option>
-              <option value="350x450|20|50">Passport / Form HD — 350 × 450 px (20–50 KB)</option>
-              <option value="300x360|20|100">SSC / Railway Photo — 300 × 360 px (20–100 KB)</option>
-              <option value="140x60|10|20">Signature Standard — 140 × 60 px (10–20 KB)</option>
-              <option value="300x120|10|30">Signature Wide — 300 × 120 px (10–30 KB)</option>
-              <option value="custom">Custom Dimensions</option>
-            </select>
-          </div>
-
-          <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3">
-              <label class="form-label fw-semibold small">Width (px)</label>
-              <input type="number" class="form-control" id="widthInput" value="200" min="20" max="3000" />
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label fw-semibold small">Height (px)</label>
-              <input type="number" class="form-control" id="heightInput" value="230" min="20" max="3000" />
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label fw-semibold small">Min KB</label>
-              <input type="number" class="form-control" id="minKbInput" value="20" min="1" max="5000" />
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label fw-semibold small">Max KB</label>
-              <input type="number" class="form-control" id="maxKbInput" value="50" min="2" max="5000" />
-            </div>
-          </div>
-
-          <!-- Step 4: Crop Controls (Zoom & Pan) -->
-          <div class="p-3 border rounded bg-light mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="fw-bold small"><i class="bi bi-crop me-1 text-primary"></i>4. Crop Adjust (Zoom & Pan)</span>
-              <button type="button" id="resetCropBtn" class="btn btn-sm btn-outline-secondary py-0">Reset</button>
-            </div>
-
-            <div class="mb-2">
-              <label class="form-label small mb-1">Zoom: <strong id="zoomVal">1.00x</strong></label>
-              <input type="range" class="form-range" id="zoomRange" min="1" max="3" step="0.05" value="1" />
-            </div>
-
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label small mb-1">Horizontal Pan: <strong id="panXVal">0%</strong></label>
-                <input type="range" class="form-range" id="panXRange" min="-100" max="100" step="1" value="0" />
-              </div>
-              <div class="col-6">
-                <label class="form-label small mb-1">Vertical Pan: <strong id="panYVal">0%</strong></label>
-                <input type="range" class="form-range" id="panYRange" min="-100" max="100" step="1" value="0" />
-              </div>
-            </div>
-
-            <div class="btn-group w-100 mt-2" role="group">
-              <input type="radio" class="btn-check" name="fitMode" id="fitCover" value="cover" checked>
-              <label class="btn btn-sm btn-outline-primary" for="fitCover">Crop Fill (Photo)</label>
-
-              <input type="radio" class="btn-check" name="fitMode" id="fitContain" value="contain">
-              <label class="btn btn-sm btn-outline-primary" for="fitContain">Fit Full with White BG (Sign)</label>
-            </div>
-          </div>
-
-          <!-- Step 5: Name & Date Strip -->
-          <div class="form-check form-switch mb-2">
-            <input class="form-check-input" type="checkbox" id="stripToggle" />
-            <label class="form-check-label fw-bold" for="stripToggle">
-              5. Add Name & Date (DOP) Strip at Bottom
-            </label>
-          </div>
-
-          <div id="stripFields" class="row g-3 mb-3 d-none">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Name</label>
-              <input type="text" class="form-control" id="nameInput" placeholder="e.g. RAHUL KUMAR" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Date (DOP)</label>
-              <input type="text" class="form-control" id="dateInput" placeholder="e.g. DOP: 25/12/2026" />
-            </div>
-          </div>
-
-          <!-- Generate Button -->
-          <div class="d-grid mt-3">
-            <button id="processBtn" class="btn btn-primary btn-lg fw-semibold">
-              <i class="bi bi-gear-wide-connected me-2"></i>Generate & Prepare Download
-            </button>
-          </div>
-        </div>
+        </a>
       </div>
 
-      <!-- Right Preview & Export -->
-      <div class="col-lg-5">
-        <div class="card p-4 h-100 d-flex flex-column">
-          <h5 class="fw-bold mb-3"><i class="bi bi-eye me-2 text-success"></i>Live Preview & Download</h5>
-
-          <div class="preview-box mb-3 flex-grow-1">
-            <canvas id="outCanvas" width="200" height="230"></canvas>
+      <!-- Tile 2: photo-resizer.html -->
+      <div class="col-md-6 col-lg-5">
+        <a href="./photo-resizer.html" class="card tool-tile p-4 h-100 d-flex flex-column">
+          <div class="icon-box bg-success-subtle text-success mb-3">
+            <i class="bi bi-card-image"></i>
           </div>
-
-          <div id="statusBox" class="alert alert-secondary py-2 px-3 small mb-3">
-            <i class="bi bi-info-circle me-1"></i> Upload a photo/signature to start cropping or making a sheet.
+          <h3 class="fw-bold mb-2">Exam Photo & Sheet Resizer</h3>
+          <p class="text-muted flex-grow-1 mb-0">
+            Crop (Zoom/Pan), Name & Date strip, exact KB compression, aur 4×6 / A4 multiple copy sheet banayein.
+          </p>
+          <div class="mt-4 fw-semibold text-success">
+            Open Photo Resizer <i class="bi bi-arrow-right ms-1"></i>
           </div>
-
-          <div class="row g-2 text-center mb-3">
-            <div class="col-4">
-              <div class="p-2 border rounded bg-light">
-                <div class="small text-muted">Output Size</div>
-                <div class="fw-bold small" id="metaDim">—</div>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="p-2 border rounded bg-light">
-                <div class="small text-muted">File Size</div>
-                <div class="fw-bold small" id="metaSize">—</div>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="p-2 border rounded bg-light">
-                <div class="small text-muted">Details</div>
-                <div class="fw-bold small" id="metaExtra">—</div>
-              </div>
-            </div>
-          </div>
-
-          <a id="downloadLink" class="btn btn-success btn-lg fw-semibold w-100 disabled" download="exam-output.jpg">
-            <i class="bi bi-download me-2"></i>Download JPG
-          </a>
-        </div>
+        </a>
       </div>
 
     </div>
   </main>
 
-  <!-- Reference Sizes -->
-  <section class="container mb-5" id="presets">
-    <div class="card p-4">
-      <h4 class="fw-bold mb-3"><i class="bi bi-table me-2 text-primary"></i>Quick Reference — Sheet & Form Sizes</h4>
-      <div class="table-responsive">
-        <table class="table table-striped align-middle mb-0">
-          <thead class="table-dark">
-            <tr>
-              <th>Sheet / Format</th>
-              <th>Pixel Dimensions (300 DPI)</th>
-              <th>Best For</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>4 × 6 inch Print</td>
-              <td>1200 × 1800 px</td>
-              <td>Photo studio / home color print of 6–8 passport photos</td>
-            </tr>
-            <tr>
-              <td>A4 Print Sheet</td>
-              <td>2480 × 3508 px</td>
-              <td>Bulk copies for documents, files, or student batches</td>
-            </tr>
-            <tr>
-              <td>Form Photo</td>
-              <td>200 × 230 px or 350 × 450 px</td>
-              <td>Online exam applications (usually 20–50 KB JPG)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="container mb-5" id="faq">
-    <div class="card p-4">
-      <h4 class="fw-bold mb-3"><i class="bi bi-question-circle me-2 text-primary"></i>Quick Tips</h4>
-      <ul class="mb-0">
-        <li class="mb-2"><strong>Face centering:</strong> Crop Fill mode mein Zoom ko <code>1.1x–1.4x</code> aur Vertical Pan ko thoda adjust karke aankh-naak-chehra center mein layein.</li>
-        <li><strong>Print Sheet + Strip:</strong> Pehle Name/Date strip aur Crop set karein, phir <strong>Print Sheet (4×6 / A4 Multiple)</strong> chunein—har copy par wahi strip aur cut line aayegi.</li>
-      </ul>
-    </div>
-  </section>
-
-  <footer class="py-4">
-    <div class="container text-center">
-      <p class="mb-1 fw-semibold text-white">ExamPhoto Pro</p>
-      <p class="small mb-0">Runs 100% in browser • No server upload</p>
+  <!-- Footer -->
+  <footer class="bg-dark text-secondary py-3 text-center small">
+    <div class="container">
+      Hosted on GitHub Pages • Runs locally in your browser
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const fileInput = document.getElementById('fileInput');
-    const modeSingle = document.getElementById('modeSingle');
-    const modeSheet = document.getElementById('modeSheet');
-    const sheetOptionsBox = document.getElementById('sheetOptionsBox');
-    const sheetSizeSelect = document.getElementById('sheetSizeSelect');
-    const copiesInput = document.getElementById('copiesInput');
-    const cutLinesToggle = document.getElementById('cutLinesToggle');
-
-    const presetSelect = document.getElementById('presetSelect');
-    const widthInput = document.getElementById('widthInput');
-    const heightInput = document.getElementById('heightInput');
-    const minKbInput = document.getElementById('minKbInput');
-    const maxKbInput = document.getElementById('maxKbInput');
-
-    const zoomRange = document.getElementById('zoomRange');
-    const panXRange = document.getElementById('panXRange');
-    const panYRange = document.getElementById('panYRange');
-    const zoomVal = document.getElementById('zoomVal');
-    const panXVal = document.getElementById('panXVal');
-    const panYVal = document.getElementById('panYVal');
-    const resetCropBtn = document.getElementById('resetCropBtn');
-
-    const stripToggle = document.getElementById('stripToggle');
-    const stripFields = document.getElementById('stripFields');
-    const nameInput = document.getElementById('nameInput');
-    const dateInput = document.getElementById('dateInput');
-
-    const processBtn = document.getElementById('processBtn');
-    const canvas = document.getElementById('outCanvas');
-    const ctx = canvas.getContext('2d');
-    const statusBox = document.getElementById('statusBox');
-    const downloadLink = document.getElementById('downloadLink');
-    const metaDim = document.getElementById('metaDim');
-    const metaSize = document.getElementById('metaSize');
-    const metaExtra = document.getElementById('metaExtra');
-
-    let loadedImg = null;
-    let currentBlobUrl = null;
-    let lastPlacedCount = 1;
-
-    function syncCropLabels() {
-      zoomVal.textContent = `${parseFloat(zoomRange.value).toFixed(2)}x`;
-      panXVal.textContent = `${panXRange.value}%`;
-      panYVal.textContent = `${panYRange.value}%`;
-    }
-
-    function updateModeUI() {
-      sheetOptionsBox.classList.toggle('d-none', !modeSheet.checked);
-      if (loadedImg) renderPreviewOrSheet();
-    }
-
-    modeSingle.addEventListener('change', updateModeUI);
-    modeSheet.addEventListener('change', updateModeUI);
-
-    stripToggle.addEventListener('change', () => {
-      stripFields.classList.toggle('d-none', !stripToggle.checked);
-      if (loadedImg) renderPreviewOrSheet();
-    });
-
-    presetSelect.addEventListener('change', () => {
-      const val = presetSelect.value;
-      if (val !== 'custom') {
-        const [dim, minK, maxK] = val.split('|');
-        const [w, h] = dim.split('x').map(Number);
-        widthInput.value = w;
-        heightInput.value = h;
-        minKbInput.value = minK;
-        maxKbInput.value = maxK;
-        if (w > h * 1.4) {
-          document.getElementById('fitContain').checked = true;
-        } else {
-          document.getElementById('fitCover').checked = true;
-        }
-        if (loadedImg) renderPreviewOrSheet();
-      }
-    });
-
-    resetCropBtn.addEventListener('click', () => {
-      zoomRange.value = 1;
-      panXRange.value = 0;
-      panYRange.value = 0;
-      syncCropLabels();
-      if (loadedImg) renderPreviewOrSheet();
-    });
-
-    [
-      widthInput, heightInput, nameInput, dateInput,
-      zoomRange, panXRange, panYRange, copiesInput
-    ].forEach(el => {
-      el.addEventListener('input', () => {
-        syncCropLabels();
-        if (loadedImg) renderPreviewOrSheet();
-      });
-    });
-
-    [sheetSizeSelect, cutLinesToggle].forEach(el => {
-      el.addEventListener('change', () => {
-        if (loadedImg) renderPreviewOrSheet();
-      });
-    });
-
-    document.querySelectorAll('input[name="fitMode"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        if (loadedImg) renderPreviewOrSheet();
-      });
-    });
-
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImg = img;
-          syncCropLabels();
-          renderPreviewOrSheet();
-          statusBox.className = 'alert alert-info py-2 px-3 small mb-3';
-          statusBox.innerHTML = '<i class="bi bi-check-circle me-1"></i> Image loaded! Crop/Strip/Sheet set karke <strong>Generate</strong> dabayein.';
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Draw single cropped/fitted unit with optional Name/Date strip onto target context
-    function drawSingleCardToContext(targetCtx, img, x, y, w, h, zoom, panXRatio, panYRatio, fitMode, useStrip, nameText, dateText) {
-      targetCtx.save();
-      targetCtx.beginPath();
-      targetCtx.rect(x, y, w, h);
-      targetCtx.clip();
-
-      targetCtx.fillStyle = '#ffffff';
-      targetCtx.fillRect(x, y, w, h);
-
-      const stripH = useStrip ? Math.max(22, Math.round(h * 0.18)) : 0;
-      const photoH = Math.max(10, h - stripH);
-
-      if (img) {
-        const imgRatio = img.width / img.height;
-        const boxRatio = w / photoH;
-
-        if (fitMode === 'contain') {
-          let dw = w, dh = photoH;
-          if (imgRatio > boxRatio) {
-            dh = w / imgRatio;
-          } else {
-            dw = photoH * imgRatio;
-          }
-          dw *= zoom;
-          dh *= zoom;
-          const dx = x + (w - dw) / 2 + (panXRatio * (w * 0.4));
-          const dy = y + (photoH - dh) / 2 + (panYRatio * (photoH * 0.4));
-          targetCtx.drawImage(img, dx, dy, dw, dh);
-        } else {
-          // Cover crop with zoom and pan
-          let baseSw = img.width;
-          let baseSh = img.height;
-          if (imgRatio > boxRatio) {
-            baseSw = img.height * boxRatio;
-          } else {
-            baseSh = img.width / boxRatio;
-          }
-          const sw = baseSw / zoom;
-          const sh = baseSh / zoom;
-
-          const maxShiftX = Math.max(0, (img.width - sw) / 2);
-          const maxShiftY = Math.max(0, (img.height - sh) / 2);
-
-          const centerX = img.width / 2 - panXRatio * maxShiftX;
-          const centerY = img.height / 2 - panYRatio * maxShiftY;
-
-          const sx = Math.max(0, Math.min(img.width - sw, centerX - sw / 2));
-          const sy = Math.max(0, Math.min(img.height - sh, centerY - sh / 2));
-
-          targetCtx.drawImage(img, sx, sy, sw, sh, x, y, w, photoH);
-        }
-      }
-
-      if (useStrip) {
-        const stripY = y + photoH;
-        targetCtx.fillStyle = '#ffffff';
-        targetCtx.fillRect(x, stripY, w, stripH);
-
-        targetCtx.strokeStyle = '#cbd5e1';
-        targetCtx.lineWidth = 1;
-        targetCtx.beginPath();
-        targetCtx.moveTo(x, stripY);
-        targetCtx.lineTo(x + w, stripY);
-        targetCtx.stroke();
-
-        const line1 = (nameText || '').trim().toUpperCase();
-        const line2 = (dateText || '').trim();
-        const lines = [line1, line2].filter(Boolean);
-
-        if (lines.length > 0) {
-          targetCtx.fillStyle = '#111827';
-          targetCtx.textAlign = 'center';
-          targetCtx.textBaseline = 'middle';
-          const fontSize = Math.max(9, Math.min(20, Math.floor(stripH / (lines.length + 0.55))));
-          targetCtx.font = `bold ${fontSize}px Arial, sans-serif`;
-
-          if (lines.length === 1) {
-            targetCtx.fillText(lines[0], x + w / 2, stripY + stripH / 2, w - 8);
-          } else {
-            targetCtx.fillText(lines[0], x + w / 2, stripY + stripH * 0.34, w - 8);
-            targetCtx.fillText(lines[1], x + w / 2, stripY + stripH * 0.72, w - 8);
-          }
-        }
-      }
-
-      targetCtx.restore();
-    }
-
-    // Build an offscreen canvas of the single unit so sheet layout is crisp and fast
-    function buildUnitCanvas() {
-      const unitW = Math.max(20, parseInt(widthInput.value, 10) || 200);
-      const unitH = Math.max(20, parseInt(heightInput.value, 10) || 230);
-      const unitCanvas = document.createElement('canvas');
-      unitCanvas.width = unitW;
-      unitCanvas.height = unitH;
-      const uCtx = unitCanvas.getContext('2d');
-
-      const zoom = parseFloat(zoomRange.value) || 1;
-      const panXRatio = (parseFloat(panXRange.value) || 0) / 100;
-      const panYRatio = (parseFloat(panYRange.value) || 0) / 100;
-      const fitMode = document.querySelector('input[name="fitMode"]:checked').value;
-
-      drawSingleCardToContext(
-        uCtx, loadedImg, 0, 0, unitW, unitH,
-        zoom, panXRatio, panYRatio, fitMode,
-        stripToggle.checked, nameInput.value, dateInput.value
-      );
-      return unitCanvas;
-    }
-
-    function renderPreviewOrSheet() {
-      const unitCanvas = buildUnitCanvas();
-
-      if (!modeSheet.checked) {
-        canvas.width = unitCanvas.width;
-        canvas.height = unitCanvas.height;
-        ctx.drawImage(unitCanvas, 0, 0);
-        lastPlacedCount = 1;
-        return;
-      }
-
-      const [sheetW, sheetH] = sheetSizeSelect.value.split('x').map(Number);
-      canvas.width = sheetW;
-      canvas.height = sheetH;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, sheetW, sheetH);
-
-      const margin = Math.max(24, Math.round(Math.min(sheetW, sheetH) * 0.035));
-      const gap = Math.max(12, Math.round(Math.min(sheetW, sheetH) * 0.015));
-
-      const cardW = unitCanvas.width;
-      const cardH = unitCanvas.height;
-
-      const usableW = Math.max(cardW, sheetW - margin * 2);
-      const usableH = Math.max(cardH, sheetH - margin * 2);
-
-      const cols = Math.max(1, Math.floor((usableW + gap) / (cardW + gap)));
-      const rows = Math.max(1, Math.floor((usableH + gap) / (cardH + gap)));
-      const maxCapacity = cols * rows;
-
-      const requestedCopies = parseInt(copiesInput.value, 10);
-      const totalToPlace = (!isNaN(requestedCopies) && requestedCopies > 0)
-        ? Math.min(requestedCopies, maxCapacity)
-        : maxCapacity;
-
-      let placed = 0;
-      for (let r = 0; r < rows && placed < totalToPlace; r++) {
-        for (let c = 0; c < cols && placed < totalToPlace; c++) {
-          const x = margin + c * (cardW + gap);
-          const y = margin + r * (cardH + gap);
-          ctx.drawImage(unitCanvas, x, y);
-
-          if (cutLinesToggle.checked) {
-            ctx.save();
-            ctx.strokeStyle = '#9ca3af';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([5, 4]);
-            ctx.strokeRect(x, y, cardW, cardH);
-            ctx.restore();
-          }
-          placed++;
-        }
-      }
-      lastPlacedCount = placed;
-    }
-
-    function encodeJpegDataUrl(quality) {
-      return canvas.toDataURL('image/jpeg', quality);
-    }
-
-    function dataUrlToBytes(dataUrl) {
-      const base64 = dataUrl.split(',')[1] || '';
-      const padding = (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
-      return Math.floor((base64.length * 3) / 4) - padding;
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      const mime = parts[0].match(/:(.*?);/)[1];
-      const binary = atob(parts[1]);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return new Blob([bytes], { type: mime });
-    }
-
-    function compressToRange(minKb, maxKb) {
-      let low = 0.08;
-      let high = 0.95;
-
-      let bestQ = 0.85;
-      let bestUrl = encodeJpegDataUrl(bestQ);
-      let bestKb = dataUrlToBytes(bestUrl) / 1024;
-
-      if (bestKb >= minKb && bestKb <= maxKb) {
-        return { dataUrl: bestUrl, kb: bestKb, quality: bestQ };
-      }
-
-      const maxSteps = 6;
-      for (let i = 0; i < maxSteps; i++) {
-        const mid = Number(((low + high) / 2).toFixed(3));
-        const url = encodeJpegDataUrl(mid);
-        const kb = dataUrlToBytes(url) / 1024;
-
-        bestUrl = url;
-        bestKb = kb;
-        bestQ = mid;
-
-        if (kb >= minKb && kb <= maxKb) break;
-        if (kb > maxKb) {
-          high = mid;
-        } else {
-          low = mid;
-        }
-      }
-
-      return { dataUrl: bestUrl, kb: bestKb, quality: bestQ };
-    }
-
-    processBtn.addEventListener('click', () => {
-      if (!loadedImg) {
-        statusBox.className = 'alert alert-warning py-2 px-3 small mb-3';
-        statusBox.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i> Pehle koi photo ya signature image select karein.';
-        return;
-      }
-
-      renderPreviewOrSheet();
-
-      let blob;
-      let actualKb;
-      let extraText = '';
-
-      if (modeSheet.checked) {
-        const dataUrl = encodeJpegDataUrl(0.92);
-        blob = dataUrlToBlob(dataUrl);
-        actualKb = (blob.size / 1024).toFixed(1);
-        extraText = `${lastPlacedCount} copies`;
-        downloadLink.download = `sheet-${sheetSizeSelect.value}-${lastPlacedCount}pcs.jpg`;
-
-        statusBox.className = 'alert alert-success py-2 px-3 small mb-3';
-        statusBox.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Print Sheet ready! <strong>${lastPlacedCount} copies</strong> placed on <strong>${sheetSizeSelect.value}</strong>.`;
-      } else {
-        const minKb = Math.max(1, parseFloat(minKbInput.value) || 10);
-        const maxKb = Math.max(minKb, parseFloat(maxKbInput.value) || 50);
-        const result = compressToRange(minKb, maxKb);
-        blob = dataUrlToBlob(result.dataUrl);
-        actualKb = (blob.size / 1024).toFixed(2);
-        extraText = `Q: ${Math.round(result.quality * 100)}%`;
-        downloadLink.download = `exam-${canvas.width}x${canvas.height}-${Math.round(blob.size / 1024)}kb.jpg`;
-
-        const inRange = (blob.size / 1024) >= minKb && (blob.size / 1024) <= maxKb;
-        if (inRange) {
-          statusBox.className = 'alert alert-success py-2 px-3 small mb-3';
-          statusBox.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Ready! Size <strong>${actualKb} KB</strong> is within <strong>${minKb}–${maxKb} KB</strong>.`;
-        } else {
-          statusBox.className = 'alert alert-warning py-2 px-3 small mb-3';
-          statusBox.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i> Size is <strong>${actualKb} KB</strong> (Target: ${minKb}–${maxKb} KB). Adjust dimensions or KB range.`;
-        }
-      }
-
-      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-      currentBlobUrl = URL.createObjectURL(blob);
-
-      downloadLink.href = currentBlobUrl;
-      downloadLink.classList.remove('disabled');
-
-      metaDim.textContent = `${canvas.width}×${canvas.height}`;
-      metaSize.textContent = `${actualKb} KB`;
-      metaExtra.textContent = extraText;
-    });
-  </script>
 </body>
 </html>
